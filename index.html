@@ -44,7 +44,7 @@ body.night .sx,body.night .tick,body.night .tab{opacity:.25}
 .s1{left:clamp(18px,3.2vw,44px);top:clamp(18px,3.4vh,34px)}
 .s2{left:50%;top:clamp(18px,3.4vh,34px);transform:translateX(-50%);text-align:center}
 .s3{right:clamp(18px,3.2vw,44px);top:clamp(18px,3.4vh,34px);text-align:right}
-.s4{right:clamp(18px,7vw,120px);top:40vh;text-align:right;font-size:9.5px;opacity:.6}
+.s4{right:clamp(18px,7vw,120px);top:40vh;text-align:right;font-size:9.5px;opacity:.6;visibility:hidden}
 .bc{position:fixed;right:clamp(18px,3.2vw,44px);bottom:clamp(18px,3.6vh,40px);pointer-events:none;display:grid;gap:5px;justify-items:end}
 .bc .bar{width:112px;height:30px;opacity:.7;background:repeating-linear-gradient(90deg,#FCE555 0 2px,transparent 2px 4px,#FCE555 4px 5px,transparent 5px 8px,#FCE555 8px 11px,transparent 11px 13px,#FCE555 13px 14px,transparent 14px 17px)}
 .bc .sx{position:static;font-size:9px;opacity:.6}
@@ -419,7 +419,7 @@ const resize=()=>{
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 };
-const titleTex=gl.createTexture();let titleRdy=false;
+const titleTex=gl.createTexture();let titleRdy=false,titleBox=null;const s4=document.querySelector('.s4');
 const drawTitle=()=>{
   const c=document.createElement('canvas');c.width=W;c.height=Hd;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,W,Hd);x.fillStyle='#fff';x.textBaseline='alphabetic';
@@ -429,6 +429,7 @@ const drawTitle=()=>{
   const x0=(W-(wS+wR-fs*.01))/2,base=(portrait?S0[1]-hr*.6:S0[1])*dpr+fs*.12;
   x.font=`italic 400 ${fs}px OggT`;x.fillText('S',x0,base);
   x.font=`400 ${fs}px OggT`;x.fillText('unflower',x0+wS-fs*.01,base);
+  const ink=x.measureText('unflower').actualBoundingBoxRight||wR;titleBox={r:(x0+wS-fs*.01+ink)/dpr,b:base/dpr,fs:fs/dpr};
   gl.bindTexture(gl.TEXTURE_2D,titleTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
@@ -678,7 +679,8 @@ const frame=()=>{
   const cell=Math.round((cw<700?5:6)*dpr);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,titleTex);gl.uniform1i(q.uTitle,2);
   S.tA+=((titleRdy?1:0)-S.tA)*(1-Math.exp(-dt*1.2));
-  gl.uniform1f(q.uTA,S.tA*mix(1,.4,S.night));gl.uniform2f(q.uTOff,(sx/cw-.5)*-.012,(sy/ch-.5)*.008);
+  gl.uniform1f(q.uTA,S.tA*mix(1,.4,S.night));const tox=(sx/cw-.5)*-.012,toy=(sy/ch-.5)*.008;gl.uniform2f(q.uTOff,tox,toy);
+  if(titleBox&&s4){s4.style.right=(cw-(titleBox.r+tox*cw))+'px';s4.style.top=(titleBox.b-toy*ch+titleBox.fs*.15)+'px';s4.style.visibility='visible';}
   gl.uniform2f(q.uRes,W,Hd);gl.uniform1f(q.uCell,cell);gl.uniform1f(q.uLod,Math.log2(cell)-.6);
   gl.uniform1f(q.uT,T);gl.uniform1f(q.uNight,S.night);gl.uniform1f(q.uWarm,(1-S.night)*(auto?.6:1)*(1+S.bloom*.6));
   gl.uniform2f(q.uPar,(sx/cw-.5)*-1,(sy/ch-.5));gl.uniform2f(q.uSunPx,sx*dpr,(ch-sy)*dpr);
